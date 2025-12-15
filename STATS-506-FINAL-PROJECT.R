@@ -22,9 +22,9 @@ staff_num_vars <- names(df_revised)[
   str_detect(names(df_revised), "^staff_[1-3]_\\d+_\\d+$")
 ]
 
-# Then, we will add up the columns
-
+# Then, we will change the -99 to NAs and add up the columns
 df_revised <- df_revised %>%
+  mutate(across(all_of(staff_num_vars), ~ na_if(., -99))) %>%
   mutate(staff_total_3years = rowSums(
     select(., all_of(staff_num_vars)),
     na.rm = TRUE))
@@ -61,7 +61,7 @@ df_revised <- df_revised %>%
 
 # Now, we will rename the organization activities and combine them to a single column of categories instead of binary variables.
 
-ntee_vars <- names(df)[str_detect(names(df), "^ntee_\\d+$")]
+ntee_vars <- names(df_revised)[str_detect(names(df_revised), "^ntee_\\d+$")]
 
 org_act <- c("Arts", 
              "Education", 
@@ -235,12 +235,13 @@ df_final <- df_final%>%
                                                             "75-84",
                                                             "85-94"))) %>%
   mutate(bc_age = factor(bc_age, levels = 1:8, labels = c("18-24",
-                                                            "25-34",
-                                                            "35-44",
-                                                            "45-54",                                                       "55-64",
-                                                            "65-74",
-                                                            "75-84",
-                                                            "85-94"))) %>%
+                                                          "25-34",
+                                                          "35-44",
+                                                          "45-54",                                                       
+                                                          "55-64",
+                                                          "65-74",
+                                                          "75-84",
+                                                          "85-94"))) %>%
   mutate(
     across(
       all_of(c(identities_board, identities_staff)),
